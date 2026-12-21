@@ -1,69 +1,102 @@
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, CalendarDots, CaretUp, ChartLineUp, Clock, Gift, GlobeHemisphereEast, GlobeHemisphereWest, LockKey, MagicWand, Shield, Sparkle, Sword, TrendUp, UsersThree } from "@phosphor-icons/react/dist/ssr";
+import type { Icon } from "@phosphor-icons/react";
+import { HomeRank, HomeSearch } from "@/components/screens/home";
+import { AvaArt } from "@/components/ui";
+import { coordiItems } from "@/lib/mock";
+
+const STATS: [label: string, value: string, delta: string, I: Icon, tone: string, up: boolean][] = [
+  ["에타 전체 인구", "8,512", "어제보다 5명 · 1주 +53", UsersThree, "t-vio", true],
+  ["하이아칸", "6,956", "어제보다 4명 · 1주 +45", GlobeHemisphereEast, "t-blue", true],
+  ["네냐플", "1,556", "어제보다 1명 · 1주 +8", GlobeHemisphereWest, "t-green", true],
+  ["순위 갱신", "08:13", "오늘 아침 · 12.21", Clock, "t-yel", false],
+];
+const EVENTS = [["트윈문 축제", "1월 21일까지", "D-31", "t-pink"], ["스페셜 출석체크", "12월 23일까지", "D-2", "t-yel"], ["겨울 사냥 보너스", "상시", "상시", "t-blue"]];
+const NEWS = [["패치", "12/17 정기 서버 패치 안내", "12.17", "t-blue"], ["패치", "12/10 정기 서버 패치 안내", "12.10", "t-blue"], ["공지", "테일즈노트 시안 공개", "12.21", "t-green"], ["공지", "데이터 이전 안내", "12.20", "t-green"]];
+const TOOLS: [string, string, string, Icon][] = [
+  ["사냥터 1킬", "/calc/onekill", "t-blue", Sword], ["경험치 버프", "/calc/exp", "t-pink", TrendUp], ["인크립트 시뮬", "/sim/encrypt", "t-vio", MagicWand], ["뚜뚜 상자", "/sim/tutu", "t-yel", Gift],
+  ["장비 DB", "/db/equipment", "t-green", Shield], ["성장 추적", "/eta/watch", "t-vio", ChartLineUp], ["이벤트 달력", "/info/event", "t-pink", CalendarDots], ["금고 숫자야구", "/addon/baseball", "t-blue", LockKey],
+];
+
+function H2({ children }: { children: React.ReactNode }) {
+  return <h2 className="h2"><Sparkle size={20} weight="fill" className="text-star" aria-hidden />{children}</h2>;
+}
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <section className="relative overflow-hidden" style={{ background: "var(--hero)" }}>
+        <div aria-hidden className="absolute -top-[120px] right-20 size-[380px] rounded-full" style={{ background: "radial-gradient(circle, var(--glow) 0%, transparent 70%)" }} />
+        <Sparkle size={26} weight="fill" aria-hidden className="absolute top-14 left-[39%] text-star" />
+        <div className="wrap relative flex flex-wrap items-center gap-7 pt-12 pb-14">
+          <div className="min-w-[300px] flex-1">
+            <span className="pill t-green">매일 아침 갱신</span> <span className="text-[13px] text-sub">하이아칸 · 네냐플 에타 기록</span>
+            <h1 className="mt-4 mb-0 font-jua text-[clamp(36px,5vw,58px)] leading-[1.2] font-normal">오늘의 모험을<br /><span className="text-pri-ink">한 장씩</span> 기록해요</h1>
+            <p className="mt-3.5 mb-0 text-[17px] text-sub">에타 순위, 계산기, 시뮬레이터, 도감을 한 권에 모았어요.</p>
+            <HomeSearch />
+          </div>
+          <div className="relative hidden flex-none md:block">
+            <Image src="/hero-book.png" alt="펼친 책 위에 새싹과 노란 물방울 친구가 있는 그림" width={470} height={358} priority className="bob block h-auto max-w-full" />
+            <div className="card absolute bottom-1 -left-2.5 rounded-2xl px-3.5 py-2.5"><div className="text-xs text-sub">오늘 방문</div><b className="num text-[17px]">1,284명</b> <span className="text-xs text-faint">누적 412,903</span></div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      <main className="wrap pt-[26px] pb-14">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-[18px]">
+          {STATS.map(([k, v, d, I, tone, up]) => (
+            <div key={k} className="card flex items-center gap-3.5 px-[22px] py-5">
+              <span className={`ico-badge ${tone}`}><I size={22} weight="bold" aria-hidden /></span>
+              <div>
+                <div className="text-[13px] text-sub">{k}</div>
+                <div className="num font-jua text-[30px] leading-tight">{v}</div>
+                <div className={`inline-flex items-center gap-1 text-xs font-medium ${up ? "text-good" : "text-sub"}`}>{up && <CaretUp size={10} weight="fill" aria-hidden />}{d}</div>
+              </div>
+            </div>
+          ))}
         </div>
+
+        <div className="mt-[22px] flex flex-wrap items-start gap-5">
+          <section className="card flex-[999_1_560px] px-[22px] pt-[22px] pb-2"><HomeRank /></section>
+          <section className="card flex-[1_1_340px] p-[22px]">
+            <H2>진행 중 이벤트</H2>
+            {EVENTS.map(([n, until, d, tone]) => (
+              <Link key={n} href="/info/event" className="flex items-center gap-2.5 border-t border-line py-[11px]"><span className={`pill ${tone}`}>{d}</span><b className="flex-1">{n}</b><span className="text-xs text-sub">{until}</span></Link>
+            ))}
+            <div className="mt-[18px]"><H2>새소식</H2></div>
+            {NEWS.map(([k, t, d, tone]) => (
+              <Link key={t} href="/info/patch" className="flex items-center gap-2.5 border-t border-line py-[11px]"><span className={`pill ${tone}`}>{k}</span><span className="flex-1">{t}</span><span className="num text-xs text-sub">{d}</span></Link>
+            ))}
+          </section>
+        </div>
+
+        <div className="mt-[22px] flex flex-wrap items-start gap-5">
+          <section className="card flex-[999_1_560px] p-[22px]">
+            <div className="flex items-center"><H2>코디 게시판 최신</H2><span className="flex-1" /><Link href="/board/coordi" className="text-[13px] text-sub">더보기</Link></div>
+            <div className="mt-3.5 grid grid-cols-[repeat(auto-fill,minmax(110px,1fr))] gap-3">
+              {coordiItems(8).map((c) => (
+                <Link key={c.seed} href="/board/coordi" className="flex flex-col gap-1.5 rounded-[18px] bg-surface2 p-2"><AvaArt seed={c.seed} /><b className="text-xs">{c.title}</b></Link>
+              ))}
+            </div>
+          </section>
+          <Link href="/addon/overlay" className="card flex flex-[1_1_340px] flex-col gap-2 p-[22px]" style={{ background: "linear-gradient(160deg, var(--pri-soft), var(--surface))" }}>
+            <span className="pill t-vio self-start">애드온</span>
+            <div className="font-jua text-2xl">채팅 오버레이</div>
+            <p className="m-0 text-sub">키워드 알림, 경험치 추적, 던전 타이머를 게임 화면 위에 띄워요.</p>
+            <span className="mt-auto inline-flex items-center gap-1 font-bold text-pri-ink">자세히 보기 <ArrowRight size={14} weight="bold" aria-hidden /></span>
+          </Link>
+        </div>
+
+        <section className="mt-7">
+          <div className="mb-3.5"><H2>모험가 도구함</H2></div>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3.5">
+            {TOOLS.map(([n, href, tone, I]) => (
+              <Link key={n} href={href} className="card flex items-center gap-3 p-[18px] shadow-soft"><span className={`ico-badge ${tone}`}><I size={22} weight="bold" aria-hidden /></span><b>{n}</b></Link>
+            ))}
+          </div>
+        </section>
       </main>
-    </div>
+    </>
   );
 }

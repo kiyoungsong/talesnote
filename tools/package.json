@@ -1,0 +1,10 @@
+{
+  "name": "talesdb-rebuild",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "backup": "node backup.mjs ./talesdb-backup",
+    "import": "node import.mjs ./talesdb-backup --keep-days 183"
+  },
+  "dependencies": { "pg": "^8.13.0" }
+}

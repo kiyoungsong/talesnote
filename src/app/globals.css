@@ -1,26 +1,165 @@
 @import "tailwindcss";
 
+/* 다크모드는 <html data-theme="dark">로 켭니다 (기기 설정을 처음 값으로 씀) */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f3f7ff;
+  --surface: #ffffff;
+  --surface2: #f3f6fd;
+  --ink: #141a33;
+  --sub: #5c6584;
+  --faint: #8a92b2;
+  --line: #edf2fb;
+  --line2: #e1eafb;
+  --pri: #4a4de0;
+  --pri-h: #3b3ec9;
+  --pri-soft: #e6efff;
+  --pri-ink: #4a4de0;
+  --good: #23864f;
+  --bad: #c0396f;
+  --t-blue-bg: #e4f0ff; --t-blue: #2f6fc4;
+  --t-vio-bg: #ecebff;  --t-vio: #4a4de0;
+  --t-green-bg: #e6f8ee; --t-green: #23864f;
+  --t-pink-bg: #ffeef4; --t-pink: #c0396f;
+  --t-yel-bg: #fff3d6;  --t-yel: #8a5a00;
+  --shadow: 0 12px 30px rgba(40, 70, 160, 0.08), 0 1px 0 rgba(40, 70, 160, 0.06);
+  --shadow-s: 0 6px 16px rgba(40, 70, 160, 0.07);
+  --hero: linear-gradient(170deg, #e3f0ff 0%, #eef0ff 60%, #fff8e6 100%);
+  --glow: #fff0c7;
+  --head: rgba(255, 255, 255, 0.92);
+  --chart-fill: #e9edff;
+  --card-border: transparent;
+  --m1: #ffe58a; --m1i: #5a3e00;
+  --m2: #e3ecfb; --m2i: #2d3a5e;
+  --m3: #ffd9bf; --m3i: #7a3a10;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0d1121;
+  --surface: #171c33;
+  --surface2: #20264a;
+  --ink: #e9edff;
+  --sub: #a3abd0;
+  --faint: #7c84aa;
+  --line: #242a46;
+  --line2: #20263f;
+  --pri: #5b63f0;
+  --pri-h: #6c74ff;
+  --pri-soft: #232c55;
+  --pri-ink: #9ea6ff;
+  --good: #55d68f;
+  --bad: #ff94bd;
+  --t-blue-bg: #1f2d50; --t-blue: #8cbcff;
+  --t-vio-bg: #262a55;  --t-vio: #a6b5ff;
+  --t-green-bg: #183428; --t-green: #62de9b;
+  --t-pink-bg: #3a2233; --t-pink: #ff94bd;
+  --t-yel-bg: #3a2f12;  --t-yel: #ffcf4d;
+  --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  --shadow-s: 0 6px 16px rgba(0, 0, 0, 0.3);
+  --hero: linear-gradient(170deg, #121a3a 0%, #17163a 60%, #221c2c 100%);
+  --glow: #3a2f1a;
+  --head: rgba(16, 20, 38, 0.92);
+  --chart-fill: #232c55;
+  --card-border: #232946;
+  --m2: #2b3358; --m2i: #cfd8ff;
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface2);
+  --color-ink: var(--ink);
+  --color-sub: var(--sub);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line2: var(--line2);
+  --color-pri: var(--pri);
+  --color-pri-h: var(--pri-h);
+  --color-pri-soft: var(--pri-soft);
+  --color-pri-ink: var(--pri-ink);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-star: #ffcc2e;
+  --font-sans: "Noto Sans KR", system-ui, sans-serif;
+  --font-jua: "Jua", "Noto Sans KR", sans-serif;
+  --shadow-card: var(--shadow);
+  --shadow-soft: var(--shadow-s);
+  --radius-card: 22px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html { background: var(--bg); }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    word-break: keep-all;
   }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--pri); outline-offset: 2px; }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[1200px] px-4 md:px-6; }
+  .card { @apply rounded-card bg-surface shadow-card; border: 1px solid var(--card-border); }
+  .h2 { @apply m-0 flex items-center gap-2 font-jua text-[23px] font-normal; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border-0 bg-pri px-5 py-2.5 font-jua text-[17px] whitespace-nowrap text-white transition-colors hover:bg-pri-h active:translate-y-px;
+    box-shadow: 0 6px 14px rgba(74, 77, 224, 0.28);
+  }
+  .btn-sm { @apply px-4 py-1.5 text-[15px]; }
+  .ghost { @apply inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-pri-soft px-4 py-2 font-bold whitespace-nowrap text-pri-ink hover:brightness-95; }
+
+  .seg { @apply inline-flex flex-wrap rounded-full bg-pri-soft p-1; }
+  .seg button { @apply cursor-pointer rounded-full border-0 bg-transparent px-[15px] py-[7px] font-medium text-sub; }
+  .seg button[aria-pressed="true"] { @apply bg-pri font-bold text-white; }
+
+  .chip { @apply cursor-pointer rounded-full border-0 bg-surface2 px-3.5 py-[7px] text-[13px] font-medium text-ink; }
+  .chip[aria-pressed="true"] { @apply bg-pri font-bold text-white; }
+
+  .pill { @apply inline-block rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap; }
+  .t-blue { background: var(--t-blue-bg); color: var(--t-blue); }
+  .t-vio { background: var(--t-vio-bg); color: var(--t-vio); }
+  .t-green { background: var(--t-green-bg); color: var(--t-green); }
+  .t-pink { background: var(--t-pink-bg); color: var(--t-pink); }
+  .t-yel { background: var(--t-yel-bg); color: var(--t-yel); }
+  .ico-badge { @apply inline-flex size-[42px] flex-none items-center justify-center rounded-[14px]; }
+
+  .fld { @apply flex flex-col gap-1.5 text-[13px] text-sub; }
+  .inp, .fld input, .fld select, .fld textarea { @apply w-full rounded-[14px] border-0 bg-surface2 px-3.5 py-[11px] text-[15px] text-ink; }
+  .search { @apply flex h-[42px] items-center gap-2 rounded-full bg-surface2 px-4; }
+  .search input { @apply min-w-0 flex-1 border-0 bg-transparent text-sm outline-0; }
+  .check { @apply flex cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 hover:bg-surface2; }
+  .check input { @apply size-[18px]; accent-color: var(--pri); }
+  .check.locked { @apply cursor-not-allowed opacity-45; }
+
+  .tbl { @apply w-full border-collapse; }
+  .tbl th { @apply px-3.5 py-2.5 text-left text-xs font-medium whitespace-nowrap text-sub; }
+  .tbl td { @apply border-t border-line px-3.5 py-3 whitespace-nowrap; }
+  .tbl tr.sel td { @apply bg-pri-soft; }
+  .tbl .r { @apply text-right; }
+
+  .up { @apply font-bold text-good; }
+  .down { @apply font-bold text-bad; }
+  .same { @apply text-faint; }
+  .medal { @apply inline-flex size-[34px] items-center justify-center rounded-xl font-jua text-[17px]; }
+  .m1 { background: var(--m1); color: var(--m1i); }
+  .m2 { background: var(--m2); color: var(--m2i); }
+  .m3 { background: var(--m3); color: var(--m3i); }
+  .mx { @apply bg-surface2 text-ink; }
+  .stat { @apply rounded-2xl bg-surface2 px-3.5 py-3; }
+  .note { @apply rounded-2xl px-4 py-3 text-[13px] leading-relaxed; background: var(--t-yel-bg); color: var(--t-yel); }
+  .gal { @apply grid gap-3.5; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .gal-item { @apply flex flex-col gap-2 rounded-[18px] bg-surface p-3 shadow-soft; }
 }
+
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.bob { animation: bob 4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .bob { animation: none; } }
