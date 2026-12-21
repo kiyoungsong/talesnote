@@ -6,5 +6,7 @@
     "backup": "node backup.mjs ./talesdb-backup",
     "import": "node import.mjs ./talesdb-backup --keep-days 183"
   },
-  "dependencies": { "pg": "^8.13.0" }
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
 }
