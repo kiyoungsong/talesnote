@@ -4,16 +4,60 @@ import { ArrowRight, CalendarDots, CaretUp, ChartLineUp, Clock, Gift, GlobeHemis
 import type { Icon } from "@phosphor-icons/react";
 import { HomeRank, HomeSearch } from "@/components/screens/home";
 import { AvaArt } from "@/components/ui";
-import { coordiItems } from "@/lib/mock";
+import { coordiItems, fmt } from "@/lib/mock";
+import { hasDb } from "@/lib/supabase";
+import { getPopulationSummary, getRankPage } from "@/lib/eta";
+import { getEvents, getPatches } from "@/lib/info";
 
-const STATS: [label: string, value: string, delta: string, I: Icon, tone: string, up: boolean][] = [
+type Stat = [label: string, value: string, delta: string, I: Icon, tone: string, up: boolean];
+const MOCK_STATS: Stat[] = [
   ["에타 전체 인구", "8,512", "어제보다 5명 · 1주 +53", UsersThree, "t-vio", true],
   ["하이아칸", "6,956", "어제보다 4명 · 1주 +45", GlobeHemisphereEast, "t-blue", true],
   ["네냐플", "1,556", "어제보다 1명 · 1주 +8", GlobeHemisphereWest, "t-green", true],
   ["순위 갱신", "08:13", "오늘 아침 · 12.21", Clock, "t-yel", false],
 ];
-const EVENTS = [["트윈문 축제", "1월 21일까지", "D-31", "t-pink"], ["스페셜 출석체크", "12월 23일까지", "D-2", "t-yel"], ["겨울 사냥 보너스", "상시", "상시", "t-blue"]];
-const NEWS = [["패치", "12/17 정기 서버 패치 안내", "12.17", "t-blue"], ["패치", "12/10 정기 서버 패치 안내", "12.10", "t-blue"], ["공지", "테일즈노트 시안 공개", "12.21", "t-green"], ["공지", "데이터 이전 안내", "12.20", "t-green"]];
+const signed = (n: number) => (n > 0 ? `+${fmt(n)}` : n < 0 ? fmt(n) : "0");
+
+/** 홈에 쓸 실제 데이터. DB가 없거나 실패하면 null → 시안 숫자를 보여줘요. */
+async function loadHome() {
+  if (!hasDb) return null;
+  try {
+    const [sum, hai, nen, patches, events] = await Promise.all([
+      getPopulationSummary(),
+      getRankPage({ server: "하이아칸", cmp: "어제", ch: "전체", q: "", page: 1, per: 5 }),
+      getRankPage({ server: "네냐플", cmp: "어제", ch: "전체", q: "", page: 1, per: 5 }),
+      getPatches().catch(() => []),
+      getEvents().catch(() => []),
+    ]);
+    if (!sum) return null;
+    const line = (k: { now: number; day: number; week: number }) => `어제보다 ${signed(k.day)}명 · 1주 ${signed(k.week)}`;
+    const at = sum.collectedAt ? new Date(sum.collectedAt) : null;
+    const hhmm = at ? at.toLocaleTimeString("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false }) : "–";
+    const md = sum.date ? `${Number(sum.date.slice(5, 7))}.${Number(sum.date.slice(8, 10))}` : "";
+    const stats: Stat[] = [
+      ["에타 전체 인구", fmt(sum.all.now), line(sum.all), UsersThree, "t-vio", sum.all.day >= 0],
+      ["하이아칸", fmt(sum.hai.now), line(sum.hai), GlobeHemisphereEast, "t-blue", sum.hai.day >= 0],
+      ["네냐플", fmt(sum.nen.now), line(sum.nen), GlobeHemisphereWest, "t-green", sum.nen.day >= 0],
+      ["순위 갱신", hhmm, `수집일 ${md}`, Clock, "t-yel", false],
+    ];
+    // "오늘"은 가장 최근 수집일 기준 (페이지를 미리 만들어 두기 때문에 실행 시각 대신 써요)
+    const today = sum.date ?? "";
+    const dd = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5);
+    const tones = ["t-pink", "t-yel", "t-blue", "t-vio", "t-green"];
+    const ev = events.filter((e) => e.s && e.e && e.s <= today && e.e >= today).sort((a, b) => a.e!.localeCompare(b.e!)).slice(0, 4)
+      .map((e, i) => {
+        const left = dd(e.e!, today), long = dd(e.e!, e.s!) > 60;
+        return [e.n, long ? "상시" : `${Number(e.e!.slice(5, 7))}월 ${Number(e.e!.slice(8, 10))}일까지`, long ? "상시" : `D-${left}`, tones[i % 5]];
+      });
+    const news = patches.slice(0, 4).map((p) => ["패치", p.t, p.d.slice(5), "t-blue"]);
+    return { stats, top: { 하이아칸: hai.rows, 네냐플: nen.rows }, events: ev, news };
+  } catch (e) {
+    console.error("홈 데이터를 불러오지 못했어요", e);
+    return null;
+  }
+}
+const MOCK_EVENTS = [["트윈문 축제", "1월 21일까지", "D-31", "t-pink"], ["스페셜 출석체크", "12월 23일까지", "D-2", "t-yel"], ["겨울 사냥 보너스", "상시", "상시", "t-blue"]];
+const MOCK_NEWS = [["패치", "12/17 정기 서버 패치 안내", "12.17", "t-blue"], ["패치", "12/10 정기 서버 패치 안내", "12.10", "t-blue"], ["공지", "테일즈노트 시안 공개", "12.21", "t-green"], ["공지", "데이터 이전 안내", "12.20", "t-green"]];
 const TOOLS: [string, string, string, Icon][] = [
   ["사냥터 1킬", "/calc/onekill", "t-blue", Sword], ["경험치 버프", "/calc/exp", "t-pink", TrendUp], ["인크립트 시뮬", "/sim/encrypt", "t-vio", MagicWand], ["뚜뚜 상자", "/sim/tutu", "t-yel", Gift],
   ["장비 DB", "/db/equipment", "t-green", Shield], ["성장 추적", "/eta/watch", "t-vio", ChartLineUp], ["이벤트 달력", "/info/event", "t-pink", CalendarDots], ["금고 숫자야구", "/addon/baseball", "t-blue", LockKey],
@@ -23,7 +67,11 @@ function H2({ children }: { children: React.ReactNode }) {
   return <h2 className="h2"><Sparkle size={20} weight="fill" className="text-star" aria-hidden />{children}</h2>;
 }
 
-export default function Home() {
+export default async function Home() {
+  const live = await loadHome();
+  const STATS = live?.stats ?? MOCK_STATS;
+  const EVENTS = live?.events ?? MOCK_EVENTS;
+  const NEWS = live?.news ?? MOCK_NEWS;
   return (
     <>
       <section className="relative overflow-hidden" style={{ background: "var(--hero)" }}>
@@ -58,9 +106,10 @@ export default function Home() {
         </div>
 
         <div className="mt-[22px] flex flex-wrap items-start gap-5">
-          <section className="card flex-[999_1_560px] px-[22px] pt-[22px] pb-2"><HomeRank /></section>
+          <section className="card flex-[999_1_560px] px-[22px] pt-[22px] pb-2"><HomeRank data={live?.top ?? null} /></section>
           <section className="card flex-[1_1_340px] p-[22px]">
             <H2>진행 중 이벤트</H2>
+            {!EVENTS.length && <p className="border-t border-line py-3 text-sub">진행 중인 이벤트가 없어요.</p>}
             {EVENTS.map(([n, until, d, tone]) => (
               <Link key={n} href="/info/event" className="flex items-center gap-2.5 border-t border-line py-[11px]"><span className={`pill ${tone}`}>{d}</span><b className="flex-1">{n}</b><span className="text-xs text-sub">{until}</span></Link>
             ))}

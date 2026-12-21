@@ -23,9 +23,11 @@ export function HomeSearch() {
   );
 }
 
-export function HomeRank() {
+type Top = { id: string; ch: string; lv: number; ess: number; gain: number | null };
+
+export function HomeRank({ data }: { data: { 하이아칸: Top[]; 네냐플: Top[] } | null }) {
   const [sv, setSv] = useState<"하이아칸" | "네냐플">("하이아칸");
-  const rows = RANK[sv].rows.slice(0, 5);
+  const rows: Top[] = data ? data[sv] : RANK[sv].rows.slice(0, 5);
   return (
     <>
       <div className="flex flex-wrap items-center gap-2.5">
@@ -41,9 +43,10 @@ export function HomeRank() {
               <td><b>{p.id}</b> <span className="text-xs text-sub">{p.ch}</span></td>
               <td className="font-bold text-pri-ink">Lv.{p.lv}</td>
               <td className="r num">{fmt(p.ess)}</td>
-              <td className="r num up">+{p.gain}</td>
+              <td className="r num up">{p.gain != null ? `+${fmt(p.gain)}` : ""}</td>
             </tr>
           ))}
+          {!rows.length && <tr><td colSpan={5} className="py-8 text-center text-sub">아직 순위 기록이 없어요.</td></tr>}
         </tbody>
       </table>
       <Link href="/eta/rank" className="flex items-center justify-center gap-1 border-t border-line p-3.5 font-bold text-pri-ink">전체 순위 보기 <ArrowRight size={14} weight="bold" aria-hidden /></Link>
