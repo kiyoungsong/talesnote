@@ -63,22 +63,21 @@ export function Move({ m }: { m: number }) {
   return <span className="same">–</span>;
 }
 
-export function Pager({ page, pages, last, onPage }: { page: number; pages: number; last?: number; onPage: (p: number) => void }) {
-  const n = Math.min(pages, 5);
+export function Pager({ page, pages, onPage }: { page: number; pages: number; last?: number; onPage: (p: number) => void }) {
+  if (pages <= 1) return null;
+  const start = Math.max(1, Math.min(page - 2, pages - 4));
+  const end = Math.min(pages, start + 4);
+  const btn = (p: number) => (
+    <button key={p} type="button" onClick={() => onPage(p)} aria-current={p === page ? "page" : undefined}
+      className={cx("h-[34px] min-w-[34px] cursor-pointer rounded-xl border-0 px-1.5 font-bold", p === page ? "bg-pri text-white" : "bg-transparent text-sub")}>
+      {p}
+    </button>
+  );
   return (
     <nav className="flex items-center justify-center gap-1 p-3.5" aria-label="페이지">
-      {Array.from({ length: n }, (_, k) => k + 1).map((p) => (
-        <button key={p} type="button" onClick={() => onPage(p)} aria-current={p === page ? "page" : undefined}
-          className={cx("h-[34px] min-w-[34px] cursor-pointer rounded-xl border-0 font-bold", p === page ? "bg-pri text-white" : "bg-transparent text-sub")}>
-          {p}
-        </button>
-      ))}
-      {last && last > 5 && (
-        <>
-          <span className="text-faint">…</span>
-          <span className="min-w-[34px] text-center font-bold text-sub">{last}</span>
-        </>
-      )}
+      {start > 1 && <>{btn(1)}{start > 2 && <span className="text-faint">…</span>}</>}
+      {Array.from({ length: end - start + 1 }, (_, k) => btn(start + k))}
+      {end < pages && <>{end < pages - 1 && <span className="text-faint">…</span>}{btn(pages)}</>}
     </nav>
   );
 }
