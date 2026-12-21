@@ -100,7 +100,7 @@ export function RankScreen() {
         <section className={cx("card flex-[999_1_620px] overflow-hidden pt-1.5 transition-opacity", api.loading && "opacity-60")} aria-busy={api.loading}>
           <div className="overflow-x-auto">
             <table className="tbl">
-              <thead><tr><th>순위</th><th>{cmp} 대비</th><th>아이디</th><th>캐릭터</th><th>에타</th><th className="r">보유 정수</th><th className="r">획득</th></tr></thead>
+              <thead><tr><th>{ch === "전체" ? (sv === "통합" ? "통합 순위" : "순위") : `${ch} 순위`}</th><th>{cmp} 대비</th><th>아이디</th><th>캐릭터</th><th>에타</th><th className="r">보유 정수</th><th className="r">획득</th></tr></thead>
               <tbody>
                 {res?.rows.map((p) => (
                   <tr key={p.ref} className={cx("cursor-pointer", s?.ref === p.ref && "sel")} tabIndex={0}

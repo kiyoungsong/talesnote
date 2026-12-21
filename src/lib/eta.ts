@@ -39,13 +39,15 @@ function compareDate(dates: string[], date: string, cmp: Cmp) {
   return nearest(dates, addDays(date, cmp === "1주 전" ? -7 : -30));
 }
 
+type RankKey = "server_rank" | "total_rank" | "char_rank";
+
 /** 특정 날짜의 사람들 이전 기록 (정수·순위) */
-async function prevOf(date: string | null, refs: number[]) {
+async function prevOf(date: string | null, refs: number[], key: RankKey) {
   const map = new Map<number, { essence: number; rank: number }>();
   if (!date || !refs.length) return map;
-  const { data, error } = await db().from("eta_snapshot").select("user_ref, essence, rank").eq("snap_date", date).in("user_ref", refs);
+  const { data, error } = await db().from("eta_ranking_v2").select(`user_ref, essence, ${key}`).eq("snap_date", date).in("user_ref", refs);
   if (error) throw error;
-  for (const r of data ?? []) map.set(r.user_ref, r);
+  for (const r of (data ?? []) as unknown as Record<string, number>[]) map.set(r.user_ref, { essence: r.essence, rank: r[key] });
   return map;
 }
 
@@ -58,15 +60,20 @@ export async function getRankPage({ server, date, cmp, ch, q, page, per = 20 }: 
   const d = date && dates.includes(date) ? date : dates[0];
   if (!d) return { date: null, dates, cmpDate: null, total: 0, serverTotal: 0, rows: [] as RankRow[] };
 
-  let query = db().from("eta_ranking").select("user_ref, rank, user_id, character_code, level, essence", { count: "exact" }).eq("snap_date", d);
+  // 순위 기준: 캐릭터를 고르면 캐릭터 안 순위, 아니면 서버 순위(통합이면 전체 순위)
+  const key: RankKey = ch !== "전체" ? "char_rank" : server === "통합" ? "total_rank" : "server_rank";
+  let query = db().from("eta_ranking_v2")
+    .select("user_ref, server_rank, total_rank, char_rank, user_id, character_code, level, essence", { count: "exact" })
+    .eq("snap_date", d);
   if (server !== "통합") query = query.eq("server", server);
   if (ch !== "전체" && charCode(ch) >= 0) query = query.eq("character_code", charCode(ch));
   if (q.trim()) query = query.ilike("user_id", `%${q.trim().replace(/[%_\\]/g, (m) => "\\" + m)}%`);
-  query = server === "통합" ? query.order("essence", { ascending: false }).order("rank") : query.order("rank");
+  query = query.order(key).order("user_ref");
 
   const from = (Math.max(1, page) - 1) * per;
   const { data, count, error } = await query.range(from, from + per - 1);
   if (error) throw error;
+  const list = (data ?? []) as { user_ref: number; server_rank: number; total_rank: number; char_rank: number; user_id: string; character_code: number; level: number; essence: number }[];
 
   let serverTotal = count ?? 0;
   if (ch !== "전체" || q.trim()) {
@@ -76,18 +83,18 @@ export async function getRankPage({ server, date, cmp, ch, q, page, per = 20 }: 
   }
 
   const cmpDate = compareDate(dates, d, cmp);
-  const prev = await prevOf(cmpDate, (data ?? []).map((r) => r.user_ref));
-  const rows: RankRow[] = (data ?? []).map((r, i) => {
+  const prev = await prevOf(cmpDate, list.map((r) => r.user_ref), key);
+  const rows: RankRow[] = list.map((r) => {
     const p = prev.get(r.user_ref);
     return {
       ref: r.user_ref,
-      rank: server === "통합" ? from + i + 1 : r.rank,
+      rank: r[key],
       id: r.user_id,
       ch: charName(r.character_code),
       lv: r.level,
       ess: r.essence,
       gain: p ? r.essence - p.essence : null,
-      move: p ? p.rank - r.rank : null,
+      move: p ? p.rank - r[key] : null,
     };
   });
   return { date: d, dates: dates.slice(0, 60), cmpDate, total: count ?? 0, serverTotal, rows };
@@ -131,7 +138,7 @@ export async function getWatch(server: "하이아칸" | "네냐플", ids: string
   const to = nearest(dates, toDate) ?? dates[0];
   const from = nearest(dates, fromDate) ?? dates.at(-1);  // 보관 기간보다 앞이면 가장 오래된 날
   if (!to || !from || !ids.length) return { from, to, rows: [] };
-  const { data, error } = await db().from("eta_ranking").select("snap_date, user_id, character_code, level, essence, rank")
+  const { data, error } = await db().from("eta_ranking_v2").select("snap_date, user_id, character_code, level, essence, rank:server_rank")
     .eq("server", server).in("user_id", ids.slice(0, 200)).in("snap_date", [from, to]);
   if (error) throw error;
   const rows = ids.map((id) => {

@@ -116,6 +116,13 @@ async function collect(force: boolean) {
       if (parsed.rows.length < PAGE_SIZE) break;
       await sleep(400);
     }
+    // 넥슨 전체 목록(cc=99)의 순위는 서버 순위예요. DB에는 기존 기록과 같게 "캐릭터 안 순위"로 바꿔 넣어요.
+    const perChar = new Map<number, number>();
+    for (const row of all.slice(all.length - got)) {
+      const n = (perChar.get(row.c) ?? 0) + 1;
+      perChar.set(row.c, n);
+      row.r = n;
+    }
     perServer[sv.name] = got;
   }
 

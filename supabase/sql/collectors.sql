@@ -1,9 +1,25 @@
 -- 테일즈노트 수집기 설정
--- Supabase SQL Editor에서 ①을 한 번 실행하고, Edge Function 두 개를 올린 뒤 ②를 실행하세요.
+-- Supabase SQL Editor에서 ⓪·①을 한 번 실행하고, Edge Function 두 개를 올린 뒤 ②를 실행하세요.
+
+-- ───────────────────────── ⓪ 순위 뷰 ─────────────────────────
+-- eta_snapshot.rank 는 "캐릭터 안에서의 순위"예요. (캐릭터마다 1위가 있어요)
+-- 서버 순위·통합 순위는 넥슨과 같은 기준(레벨 높은 순 → 정수 많은 순)으로 여기서 계산해요.
+create or replace view eta_ranking_v2 as
+select s.snap_date,
+       u.server as server_no,
+       case u.server when 1 then '하이아칸' else '네냐플' end as server,
+       rank() over (partition by s.snap_date, u.server order by s.level desc, s.essence desc)::int as server_rank,
+       rank() over (partition by s.snap_date order by s.level desc, s.essence desc)::int as total_rank,
+       s.rank::int as char_rank,
+       u.user_id, u.character_code, s.level, s.essence, u.id as user_ref
+from eta_snapshot s
+join eta_user u on u.id = s.user_ref;
+grant select on eta_ranking_v2 to anon, authenticated;
+
 
 -- ───────────────────────── ① 저장 함수 ─────────────────────────
 -- 수집기가 받은 하루치 순위를 한 번에 넣어요.
--- p_rows: [{ "s": 서버(1 하이아칸, 2 네냐플), "id": 아이디, "c": 캐릭터 코드, "r": 순위, "l": 레벨, "e": 정수 }, …]
+-- p_rows: [{ "s": 서버(1 하이아칸, 2 네냐플), "id": 아이디, "c": 캐릭터 코드, "r": 캐릭터 안 순위, "l": 레벨, "e": 정수 }, …]
 create or replace function eta_ingest(p_date date, p_source timestamptz, p_rows jsonb)
 returns int
 language plpgsql
