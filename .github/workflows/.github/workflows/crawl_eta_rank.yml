@@ -6,8 +6,8 @@ on:
     - cron: "0 21 * * *"
   workflow_dispatch:
     inputs:
-      server_code:
-        description: "서버 코드 (기본값: 7)"
+      server_no:
+        description: "서버 번호 (기본값: 7)"
         required: false
         default: "7"
 
@@ -39,5 +39,5 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          SERVER_CODE: ${{ inputs.server_code || '7' }}
+          SERVER_NO: ${{ inputs.server_no || '7' }}
         run: python scripts/crawl_eta_rank.py
