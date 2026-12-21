@@ -53,6 +53,18 @@ begin
   return n;
 end $$;
 
+-- 수집 중간 결과(쪽 단위). 한 번에 다 못 받으면 여기 모아 두고 다음 실행에서 이어 받아요.
+create table if not exists eta_staging (
+  snap_date  date     not null,
+  server     smallint not null,
+  page       int      not null,
+  rows       jsonb    not null,
+  last       boolean  not null,
+  fetched_at timestamptz not null default now(),
+  primary key (snap_date, server, page)
+);
+alter table eta_staging enable row level security;  -- 정책 없음 = 공개 키로는 못 읽어요
+
 -- 공개 키(anon)로는 못 부르게 막아요. 수집기는 서버 전용 키로 불러요.
 revoke execute on function eta_ingest(date, timestamptz, jsonb) from public, anon, authenticated;
 revoke execute on function eta_after_collect(int) from public, anon, authenticated;
@@ -91,12 +103,12 @@ $$;
 revoke execute on function call_collector(text) from public, anon, authenticated;
 
 -- 시간은 UTC 기준이에요. (한국 시간 = UTC + 9)
--- 에타: 넥슨이 08:13쯤 갱신 → 한국 08:30에 받고, 실패했을 때를 대비해 09:30·12:30에 한 번씩 더 (이미 받았으면 바로 끝나요)
-select cron.schedule('collect-eta',        '30 23 * * *', $$ select call_collector('collect-eta') $$);
-select cron.schedule('collect-eta-retry',  '30 0 * * *',  $$ select call_collector('collect-eta') $$);
-select cron.schedule('collect-eta-retry2', '30 3 * * *',  $$ select call_collector('collect-eta') $$);
+-- 에타: 넥슨이 08:13쯤 갱신 → 한국 08:20~12:50 사이 10분마다 실행.
+--       이미 저장한 날이면 바로 끝나고, 덜 받았으면 이어 받아요.
+select cron.schedule('collect-eta-am',  '*/10 23 * * *',  $$ select call_collector('collect-eta') $$);  -- 08:00~08:50
+select cron.schedule('collect-eta-day', '*/10 0-3 * * *', $$ select call_collector('collect-eta') $$);  -- 09:00~12:50
 -- 소식(패치·이벤트): 2시간마다
-select cron.schedule('collect-news',       '7 */2 * * *', $$ select call_collector('collect-news') $$);
+select cron.schedule('collect-news',    '7 */2 * * *',    $$ select call_collector('collect-news') $$);
 
 -- 등록된 작업 보기:   select * from cron.job;
 -- 실행 기록 보기:     select * from cron.job_run_details order by start_time desc limit 20;

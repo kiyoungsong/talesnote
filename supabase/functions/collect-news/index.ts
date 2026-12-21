@@ -15,20 +15,24 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { DOMParser } from "npm:linkedom@0.18";
 
 const BASE = "https://tales.nexon.com";
-const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+const UA = "TalesNoteBot/1.0 (+https://github.com/kiyoungsong/talesnote)";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const clean = (t: string | null | undefined) => (t ?? "").replace(/\s+/g, " ").trim();
 
+/** 넥슨이 403·429로 거절하면 우회하지 않고 이번 실행을 멈춰요(다음 예약 실행에서 다시). 일시 오류만 다시 시도해요. */
 async function getHtml(url: string) {
   for (let i = 0; i < 3; i++) {
     try {
       const res = await fetch(url, { headers: { "User-Agent": UA, "Accept-Language": "ko-KR,ko;q=0.9", Accept: "text/html" } });
       if (res.ok) return await res.text();
+      await res.body?.cancel();
+      if (res.status === 403 || res.status === 429) throw new Error(`넥슨이 요청을 거절했어요 (HTTP ${res.status}): ${url}`);
       console.warn(`HTTP ${res.status} ${url}`);
     } catch (e) {
+      if (String(e).includes("거절")) throw e;
       console.warn(`요청 실패 ${url}: ${e}`);
     }
-    await sleep(1500 * (i + 1));
+    await sleep(3000 * (i + 1));
   }
   throw new Error(`넥슨 페이지를 받지 못했어요: ${url}`);
 }
@@ -141,7 +145,7 @@ async function collect() {
     });
     if (error) throw error;
     old ? changed++ : added++;
-    await sleep(500);
+    await sleep(3000);
   }
   out.updates = { listed: updates.length, added, changed };
 
