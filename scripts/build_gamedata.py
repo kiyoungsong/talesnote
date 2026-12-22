@@ -130,3 +130,10 @@ for r in rows("bonus")[1:]:
         "text": s(r[4]), "lv": s(r[5]), "cat": s(r[6]), "scroll": s(r[7]), "desc": s(r[8]), "use": s(r[9]),
     })
 save("option", bo)
+
+# ───── 정보 메뉴용 JSON (그대로 복사) ─────
+ASSETS = SRC.parent.parent / "assets"  # tools/talesdb-backup/assets
+for name, out in [("skill-info", "skill-info"), ("mastery-info", "mastery-info"), ("eta_info", "eta-info")]:
+    data = json.loads((ASSETS / f"{name}.json").read_text(encoding="utf-8"))
+    (OUT / f"{out}.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"{out}: 복사")

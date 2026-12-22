@@ -12,7 +12,15 @@ export type Ability = { img: string; part: string; kind: string; name: string; b
 export type CollectionItem = { img: string; img2: string; name: string; src: string[]; p: string[]; type: string; ex: boolean; ch: string[]; no: string; new: boolean; dye?: string[] };
 export type BonusOption = { no: string; div: string; part: string; grade: string; text: string; lv: string; cat: string; scroll: string; desc: string; use: string };
 
-type Files = { equipment: Equipment[]; ability: Ability[]; avatar: CollectionItem[]; weapon: CollectionItem[]; costume: CollectionItem[]; hair: CollectionItem[]; option: BonusOption[] };
+export type SkillBlock = { p?: string; t?: string[][] };
+export type SkillInfo = { source: string; updated: string; chars: { key: string; name: string }[]; skills: { c: string; id: number; name: string; icon: string; blocks: SkillBlock[] }[] };
+export type Mastery = { id: number; name: string; desc: string; effect: string; icon: string };
+/** 캐릭터별로 [묶음][3택1 후보] */
+export type MasteryInfo = { chars: Record<string, Mastery[][]> };
+export type EtaInfo = { summary: string[][]; levels: { lv: number; exp: string; seed: string; sub: string; water: string; dmg: string; hp: string; def: string; stat: string; awaken: string }[] };
+
+type Files = {
+  "skill-info": SkillInfo; "mastery-info": MasteryInfo; "eta-info": EtaInfo; equipment: Equipment[]; ability: Ability[]; avatar: CollectionItem[]; weapon: CollectionItem[]; costume: CollectionItem[]; hair: CollectionItem[]; option: BonusOption[] };
 
 const cache = new Map<string, unknown>();
 const pending = new Map<string, Promise<unknown>>();

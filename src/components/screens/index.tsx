@@ -3,6 +3,7 @@
 import type { ComponentType } from "react";
 import { BreakthroughScreen, MovesScreen, PopulationScreen, RankScreen, WatchScreen } from "./eta";
 import { EventScreen, PatchScreen, SoulLinkScreen } from "./info";
+import { EtaInfoScreen, SkillScreen } from "./info-tables";
 import { AbilityScreen, AvatarScreen, CostumeScreen, EquipmentScreen, HairScreen, OptionScreen, WeaponScreen } from "./db";
 import { ExpBuffScreen, OneKillScreen } from "./calc";
 import { EncryptScreen, TutuScreen } from "./sim";
@@ -11,7 +12,7 @@ import { AddonScreen, BaseballScreen } from "./addon";
 
 const SCREENS: Record<string, ComponentType> = {
   rank: RankScreen, watch: WatchScreen, moves: MovesScreen, population: PopulationScreen, breakthrough: BreakthroughScreen,
-  patch: PatchScreen, event: EventScreen, soullink: SoulLinkScreen,
+  patch: PatchScreen, event: EventScreen, soullink: SoulLinkScreen, skill: SkillScreen, etainfo: EtaInfoScreen,
   equipment: EquipmentScreen, ability: AbilityScreen, option: OptionScreen,
   avatar: AvatarScreen, weapon: WeaponScreen, costume: CostumeScreen, hair: HairScreen,
   onekill: OneKillScreen, expbuff: ExpBuffScreen,

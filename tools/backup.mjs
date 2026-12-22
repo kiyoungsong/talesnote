@@ -35,6 +35,9 @@ const LIVE = [
 const STATIC = [
   ...["equipment", "ability", "avatar", "weapon", "costume", "hair", "bonus"].map((s) => `/data/sheets/${s}.csv`),
   ...["skills", "skill-info", "mastery-info", "buffs", "monsters", "eta_info", "route-meta"].map((s) => `/assets/${s}.json`),
+  // 소울 링크·주간 시드·전투/경험치/레어 버프 표와 계산기 공식은 앱 코드 안에 들어 있어요
+  "/assets/app.js",
+  "/assets/app.css",
 ];
 
 const exists = (p) => access(p).then(() => true, () => false);

@@ -24,14 +24,14 @@ const ALL_MENU: Menu[] = [
     items: [
       { slug: "patch", name: "테일즈 업데이트", tpl: "patch", desc: "넥슨 패치 안내를 한곳에 모아 검색할 수 있어요.", feature: "nexonNews" },
       { slug: "event", name: "이벤트", tpl: "event", desc: "진행 중인 이벤트와 남은 날짜를 달력으로 확인해요.", feature: "nexonNews" },
-      { slug: "skill", name: "스킬 정보", tpl: "~soullink", desc: "캐릭터별 스킬 위력과 계수를 정리했어요." },
+      { slug: "skill", name: "스킬 정보", tpl: "skill", desc: "캐릭터별 스킬 위력과 계수를 정리했어요." },
       { slug: "seed", name: "주간 시드 한도", tpl: "~expbuff", desc: "사냥터별 주간 시드 한도를 합산해요." },
       { slug: "battle", name: "전투 버프", tpl: "~soullink", desc: "공격·피격 피해량 그룹별 한도를 정리했어요." },
       { slug: "expbuff", name: "경험치 버프", tpl: "~soullink", desc: "경험치 버프 종류와 같이 쓸 수 없는 조합을 정리했어요." },
       { slug: "rarebuff", name: "레어 버프", tpl: "~soullink", desc: "레어 버프 종류를 정리했어요." },
       { slug: "crown", name: "크라운", tpl: "~soullink", desc: "크라운 정보를 정리했어요." },
       { slug: "soullink", name: "소울 링크", tpl: "soullink", desc: "항목별 등급 확률과 필요한 에타 레벨, 효과, 재료를 한 표로 정리했어요." },
-      { slug: "etainfo", name: "에타 정보", tpl: "~soullink", desc: "에타 구간별 필요 재료와 레벨별 능력치를 정리했어요." },
+      { slug: "etainfo", name: "에타 정보", tpl: "etainfo", desc: "에타 구간별 필요 재료와 레벨별 능력치를 정리했어요." },
     ],
   },
   {
