@@ -180,3 +180,38 @@ export async function getPopulation(server: ServerName, band: number | null, day
   }
   return { dates: sample, series };
 }
+
+export type MoveRow = { ref: number; id: string; ch: string; lv: number; ess: number; rank: number };
+
+/** 진입·이탈: 기준 날짜와 직전 수집일 비교 (eta_moves 함수) */
+export async function getMoves(date?: string) {
+  "use cache";
+  cached();
+  const dates = await getDates();
+  const d = date && dates.includes(date) ? date : dates[0];
+  if (!d) return { date: null, prev: null, dates, rows: [] as (MoveRow & { kind: "in" | "out"; server: string })[] };
+  const rows = await fetchAll<{ kind: "in" | "out"; server: string; user_ref: number; user_id: string; character_code: number; level: number; essence: number; server_rank: number }>((a, b) =>
+    db().rpc("eta_moves", { p_date: d }).range(a, b));
+  return {
+    date: d,
+    prev: dates[dates.indexOf(d) + 1] ?? null,
+    dates: dates.slice(0, 60),
+    rows: rows.map((r) => ({ kind: r.kind, server: r.server, ref: r.user_ref, id: r.user_id, ch: charName(r.character_code), lv: r.level, ess: r.essence, rank: r.server_rank })),
+  };
+}
+
+/** 에타 돌파: 기간 안에 p_level 을 넘은 사람 (eta_breakthrough 함수) */
+export async function getBreakthrough(level: number, days: number) {
+  "use cache";
+  cached();
+  const dates = await getDates();
+  if (!dates[0]) return { from: null, to: null, rows: [] };
+  const to = dates[0];
+  const from = nearest(dates, addDays(to, -days)) ?? dates.at(-1)!;
+  const rows = await fetchAll<{ crossed_on: string; server: string; user_ref: number; user_id: string; character_code: number; level: number; essence: number }>((a, b) =>
+    db().rpc("eta_breakthrough", { p_from: from, p_to: to, p_level: level }).range(a, b));
+  return {
+    from, to,
+    rows: rows.map((r) => ({ d: r.crossed_on, server: r.server, ref: r.user_ref, id: r.user_id, ch: charName(r.character_code), lv: r.level, ess: r.essence })),
+  };
+}
