@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { ChatCircle, Heart, LockSimple, PencilSimple } from "@phosphor-icons/react";
 import { useToast } from "@/components/toast";
-import { AvaArt, Chips, Note, Pager, SearchBox, cx } from "@/components/ui";
+import { AvaArt, Chips, Pager, SearchBox, cx } from "@/components/ui";
 import { CHARS, coordiItems } from "@/lib/mock";
 
 /* ---------- 문의·건의 (목록) ---------- */
@@ -18,11 +19,11 @@ const POSTS: { c: Cat; t: string; cm: number; done: boolean; secret: boolean }[]
   { c: "문의", t: "데이터는 언제 갱신되나요?", cm: 1, done: true, secret: false },
 ];
 
-export function QnaScreen() {
+export function QnaScreen({ empty = false, noun = "글" }: { empty?: boolean; noun?: string } = {}) {
   const toast = useToast();
   const [c, setC] = useState<"전체" | Cat>("전체");
   const [open, setOpen] = useState(-1);
-  const list = POSTS.map((p, i) => ({ p, i })).filter(({ p }) => c === "전체" || p.c === c);
+  const list = (empty ? [] : POSTS).map((p, i) => ({ p, i })).filter(({ p }) => c === "전체" || p.c === c);
   return (
     <>
       <section className="card overflow-hidden">
@@ -54,9 +55,13 @@ export function QnaScreen() {
             )}
           </div>
         ))}
-        <Pager page={1} pages={3} last={8} onPage={() => {}} />
+        {empty && !list.length && (
+          <div className="border-t border-line px-5 py-14 text-center text-sub">
+            아직 올라온 {noun}이 없어요.<br />궁금한 점이나 바라는 기능을 첫 {noun}로 남겨 주세요.
+          </div>
+        )}
+        {!empty && <Pager page={1} pages={3} last={8} onPage={() => {}} />}
       </section>
-      <Note className="mt-4">공지사항도 이 목록 틀을 써요. 비밀글·이미지 첨부·운영자 답변 표시를 지원해요.</Note>
     </>
   );
 }
@@ -65,9 +70,17 @@ export function QnaScreen() {
 const COORDI = coordiItems(20);
 const COUNTS = COORDI.reduce<Record<string, number>>((a, c) => ((a[c.ch] = (a[c.ch] || 0) + 1), a), {});
 
-export function CoordiScreen() {
+export function CoordiScreen({ empty = false }: { empty?: boolean } = {}) {
   const [ch, setCh] = useState("전체");
   const [liked, setLiked] = useState<Record<number, boolean>>({});
+  if (empty) {
+    return (
+      <section className="card px-6 py-14 text-center">
+        <p className="m-0 text-sub">아직 올라온 코디가 없어요.<br />아바타 시뮬레이터에서 꾸민 코디를 첫 번째로 올려 주세요.</p>
+        <Link href="/sim/avatar" className="btn mt-5 inline-flex">아바타 시뮬레이터 열기</Link>
+      </section>
+    );
+  }
   const items = COORDI.filter((c) => ch === "전체" || c.ch === ch);
   const opts = ["전체", ...CHARS.filter((c) => COUNTS[c])];
   return (

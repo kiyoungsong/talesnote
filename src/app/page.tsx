@@ -5,8 +5,7 @@ import type { Icon } from "@phosphor-icons/react";
 import { ArrowsLeftRight, ChartBar, Trophy } from "@phosphor-icons/react/dist/ssr";
 import { FEATURES } from "@/lib/features";
 import { HomeRank, HomeSearch } from "@/components/screens/home";
-import { AvaArt } from "@/components/ui";
-import { coordiItems, fmt } from "@/lib/mock";
+import { fmt } from "@/lib/mock";
 import { hasDb } from "@/lib/supabase";
 import { getPopulationSummary, getRankPage } from "@/lib/eta";
 import { getEvents, getPatches } from "@/lib/info";
@@ -143,11 +142,9 @@ export default async function Home() {
         <div className="mt-[22px] flex flex-wrap items-start gap-5">
           <section className="card flex-[999_1_560px] p-[22px]">
             <div className="flex items-center"><H2>코디 게시판 최신</H2><span className="flex-1" /><Link href="/board/coordi" className="text-[13px] text-sub">더보기</Link></div>
-            <div className="mt-3.5 grid grid-cols-[repeat(auto-fill,minmax(110px,1fr))] gap-3">
-              {coordiItems(8).map((c) => (
-                <Link key={c.seed} href="/board/coordi" className="flex flex-col gap-1.5 rounded-[18px] bg-surface2 p-2"><AvaArt seed={c.seed} /><b className="text-xs">{c.title}</b></Link>
-              ))}
-            </div>
+            <p className="mt-3.5 mb-0 rounded-[18px] bg-surface2 px-4 py-8 text-center text-sub">
+              아직 올라온 코디가 없어요. <Link href="/board/coordi" className="font-bold text-pri-ink">첫 코디 올리기</Link>
+            </p>
           </section>
           <Link href="/addon/overlay" className="card flex flex-[1_1_340px] flex-col gap-2 p-[22px]" style={{ background: "linear-gradient(160deg, var(--pri-soft), var(--surface))" }}>
             <span className="pill t-vio self-start">애드온</span>

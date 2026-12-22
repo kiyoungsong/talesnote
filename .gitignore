@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 테일즈DB 게시판 글·외치기 (다른 사람이 쓴 내용, 저장소에 올리지 않음)
+tools/talesdb-backup/api/

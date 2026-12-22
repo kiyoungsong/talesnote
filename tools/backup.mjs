@@ -28,10 +28,7 @@ const LIVE = [
   "/data/sheets/version.json",
   "/data/sheets/labels.json",
   "/data/sheets/sim-stats.json",
-  "/api/boards/notice/posts",
-  "/api/boards/qna/posts",
-  "/api/boards/gallery/posts",
-  "/api/shout",
+  // 테일즈DB 게시판 글·외치기는 다른 사람이 쓴 내용이라 받지 않아요.
 ];
 
 // 한 번만 받으면 되는 파일

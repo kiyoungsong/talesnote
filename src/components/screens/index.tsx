@@ -15,7 +15,8 @@ const SCREENS: Record<string, ComponentType> = {
   equipment: EquipmentScreen, avatar: AvatarScreen,
   onekill: OneKillScreen, expbuff: ExpBuffScreen,
   encrypt: EncryptScreen, tutu: TutuScreen,
-  qna: QnaScreen, coordi: CoordiScreen,
+  // 게시판은 우리 사이트에서 새로 쌓아요 (테일즈DB 글은 가져오지 않음)
+  qna: () => <QnaScreen empty />, coordi: () => <CoordiScreen empty />,
   addon: AddonScreen, baseball: BaseballScreen,
 };
 
