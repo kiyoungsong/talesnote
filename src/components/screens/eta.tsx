@@ -244,30 +244,65 @@ export function WatchScreen() {
 }
 
 /* ---------- 진입·이탈 ---------- */
+type MoveItem = { kind: "in" | "out"; server: string; ref: number; id: string; ch: string; lv: number; ess: number; rank: number };
+type MovesRes = { date: string | null; prev: string | null; dates: string[]; rows: MoveItem[] };
+
+function mockMoves(): MovesRes {
+  const r = rng(11);
+  const nm = () => A1[Math.floor(r() * 20)] + A2[Math.floor(r() * 20)];
+  const rows: MoveItem[] = [];
+  for (const server of ["하이아칸", "네냐플"])
+    for (const kind of ["in", "in", "in", "out", "out"] as const)
+      rows.push({ kind, server, ref: rows.length, id: nm(), ch: CHARS[Math.floor(r() * 19)], lv: 1 + Math.floor(r() * 5), ess: Math.floor(r() * 200), rank: Math.floor(6000 + r() * 900) });
+  return { date: null, prev: null, dates: [], rows };
+}
+
 export function MovesScreen() {
   const [sv, setSv] = useState<"하이아칸" | "네냐플">("하이아칸");
-  const r = rng(sv.length * 5);
-  const nm = () => A1[Math.floor(r() * 20)] + A2[Math.floor(r() * 20)];
-  const tables: { title: string; tone: string; head: string[]; rows: React.ReactNode[][] }[] = [
-    ...(FEATURES.nameChange ? [{ title: "아이디 변경", tone: "t-vio", head: ["예전 아이디", "새 아이디", "캐릭터"], rows: Array.from({ length: 4 }, () => [nm(), <b key="b">{nm()}</b>, CHARS[Math.floor(r() * 19)]]) }] : []),
-    { title: "순위 진입", tone: "t-green", head: ["아이디", "캐릭터", "진입 순위"], rows: Array.from({ length: 5 }, () => [<b key="b">{nm()}</b>, CHARS[Math.floor(r() * 19)], <span key="s" className="num up">{Math.floor(6000 + r() * 900)}위</span>]) },
-    { title: "순위 이탈", tone: "t-pink", head: ["아이디", "캐릭터", "마지막 순위"], rows: Array.from({ length: 3 }, () => [<b key="b">{nm()}</b>, CHARS[Math.floor(r() * 19)], <span key="s" className="num down">{Math.floor(6800 + r() * 150)}위</span>]) },
+  const [date, setDate] = useState("");
+  const [q, setQ] = useState("");
+  const api = useApi<MovesRes>(`/api/eta/moves${date ? `?date=${date}` : ""}`);
+  const res = api.nodb ? mockMoves() : api.data;
+  const mine = (res?.rows ?? []).filter((x) => x.server === sv && x.id.includes(q.trim()));
+  const tables = [
+    { title: "순위 진입", tone: "t-green", kind: "in" as const, rankHead: "진입 순위", cls: "up", empty: "새로 들어온 모험가가 없어요." },
+    { title: "순위 이탈", tone: "t-pink", kind: "out" as const, rankHead: "마지막 순위", cls: "down", empty: "순위에서 빠진 모험가가 없어요." },
   ];
   return (
     <>
       <div className="card flex flex-wrap items-center gap-3 px-5 py-4">
         <Seg options={["하이아칸", "네냐플"] as const} value={sv} onChange={setSv} label="서버" />
-        <label className="fld flex-row items-center gap-2">기준 날짜<input type="date" defaultValue="2026-12-21" className="w-auto px-3 py-2" /></label>
-        <SearchBox className="min-w-[220px] flex-1" placeholder="아이디로 기록 찾기" label="아이디 기록 검색" />
+        <label className="fld flex-row items-center gap-2">기준 날짜
+          <select className="inp w-auto px-3 py-2 text-sm" value={date || res?.date || ""} onChange={(e) => setDate(e.target.value)} disabled={!res?.dates.length}>
+            {res?.dates.length ? res.dates.map((d, i) => <option key={d} value={d}>{d}{i === 0 ? " (최신)" : ""}</option>) : <option value="">최신</option>}
+          </select>
+        </label>
+        <SearchBox className="min-w-[220px] flex-1" value={q} onChange={setQ} placeholder="아이디로 찾기" label="아이디 검색" />
       </div>
-      <div className="mt-[18px] flex flex-wrap items-start gap-5">
-        {tables.map((t) => (
-          <section key={t.title} className="card flex-[1_1_340px] overflow-hidden pt-5 pb-2">
-            <div className="flex items-center gap-2 px-5 pb-1.5"><h2 className="h2">{t.title}</h2><span className={cx("pill", t.tone)}>{t.rows.length}건</span></div>
-            <div className="overflow-x-auto"><table className="tbl"><thead><tr>{t.head.map((h) => <th key={h}>{h}</th>)}</tr></thead>
-              <tbody>{t.rows.map((row, i) => <tr key={i}>{row.map((c, k) => <td key={k}>{c}</td>)}</tr>)}</tbody></table></div>
-          </section>
-        ))}
+      {res?.prev && <p className="mt-2.5 mb-0 px-1 text-[13px] text-sub">{res.prev} → {res.date} 사이의 변화예요.</p>}
+      {api.nodb && <Note className="mt-3">DB가 연결되지 않아 시안용 예시 데이터를 보여주고 있어요.</Note>}
+      {api.error && <Note tone="t-pink" className="mt-3">{api.error}</Note>}
+      <div className={cx("mt-[18px] flex flex-wrap items-start gap-5 transition-opacity", api.loading && "opacity-60")}>
+        {tables.map((t) => {
+          const rows = mine.filter((x) => x.kind === t.kind).sort((a, b) => a.rank - b.rank);
+          return (
+            <section key={t.title} className="card flex-[1_1_380px] overflow-hidden pt-5 pb-2">
+              <div className="flex items-center gap-2 px-5 pb-1.5"><h2 className="h2">{t.title}</h2><span className={cx("pill", t.tone)}>{rows.length}명</span></div>
+              <div className="max-h-[560px] overflow-auto">
+                <table className="tbl">
+                  <thead><tr><th>아이디</th><th>캐릭터</th><th>에타</th><th className="r">정수</th><th className="r">{t.rankHead}</th></tr></thead>
+                  <tbody>
+                    {rows.map((x) => (
+                      <tr key={x.ref}><td><b>{x.id}</b></td><td className="text-sub">{x.ch}</td><td className="font-bold text-pri-ink">Lv.{x.lv}</td><td className="r num">{fmt(x.ess)}</td><td className={cx("r num", t.cls)}>{fmt(x.rank)}위</td></tr>
+                    ))}
+                    {res && !rows.length && <tr><td colSpan={5} className="py-8 text-center text-sub">{t.empty}</td></tr>}
+                    {!res && <tr><td colSpan={5} className="py-8 text-center text-sub">불러오는 중이에요…</td></tr>}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          );
+        })}
       </div>
     </>
   );
@@ -352,35 +387,63 @@ export function PopulationScreen() {
 }
 
 /* ---------- 에타 돌파 ---------- */
+type BtRow = { d: string; server: string; ref: number; id: string; ch: string; lv: number; ess: number };
+type BtRes = { from: string | null; to: string | null; rows: BtRow[] };
+
+function mockBreak(level: number): BtRes {
+  const r = rng(level);
+  const rows: BtRow[] = Array.from({ length: 24 }, (_, i) => ({
+    d: `2026-12-${String(1 + Math.floor(r() * 21)).padStart(2, "0")}`, server: r() < 0.8 ? "하이아칸" : "네냐플", ref: i,
+    id: A1[Math.floor(r() * 20)] + A2[Math.floor(r() * 20)], ch: CHARS[Math.floor(r() * 19)], lv: level, ess: Math.floor(r() * 900),
+  }));
+  return { from: null, to: null, rows };
+}
+
 export function BreakthroughScreen() {
   const [sv, setSv] = useState<"하이아칸" | "네냐플">("하이아칸");
   const [band, setBand] = useState("81");
   const [per, setPer] = useState("1개월");
-  const r = rng(+band + per.length);
-  const groups = CHARS.slice(0, 8).map((c) => ({
-    c,
-    rows: Array.from({ length: 1 + Math.floor(r() * 3) }, () => ({ id: A1[Math.floor(r() * 20)] + A2[Math.floor(r() * 20)], d: `12.${String(1 + Math.floor(r() * 21)).padStart(2, "0")}`, lap: Math.floor(200 + r() * 800) })),
-  }));
+  const [ch, setCh] = useState("전체");
+  const [q, setQ] = useState("");
+  const api = useApi<BtRes>(`/api/eta/breakthrough?${new URLSearchParams({ level: band, per })}`);
+  const res = api.nodb ? mockBreak(+band) : api.data;
+  const rows = (res?.rows ?? []).filter((x) => x.server === sv && (ch === "전체" || x.ch === ch) && x.id.includes(q.trim()));
+  const groups = CHARS.map((c) => ({ c, rows: rows.filter((x) => x.ch === c) })).filter((g) => g.rows.length).sort((a, b) => b.rows.length - a.rows.length);
+  const md = (d: string) => `${Number(d.slice(5, 7))}.${Number(d.slice(8, 10))}`;
   return (
     <>
-      <div className="card flex flex-wrap items-center gap-3 px-5 py-4">
-        <Seg options={["하이아칸", "네냐플"] as const} value={sv} onChange={setSv} label="서버" />
-        <span className="text-[13px] text-sub">돌파 구간</span>
-        <Chips options={["21", "41", "61", "81", "91"]} value={band} onChange={setBand} label="돌파 구간" />
-        <Chips options={["1주일", "1개월", "3개월", "전체"]} value={per} onChange={setPer} label="기간" />
+      <div className="card flex flex-col gap-3 px-5 py-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <Seg options={["하이아칸", "네냐플"] as const} value={sv} onChange={setSv} label="서버" />
+          <span className="text-[13px] text-sub">돌파 레벨</span>
+          <Chips options={["21", "41", "61", "81", "91"]} value={band} onChange={setBand} label="돌파 레벨" render={(o) => <>Lv.{o}</>} />
+          <Chips options={["1주일", "1개월", "3개월", "전체"]} value={per} onChange={setPer} label="기간" />
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <SearchBox className="min-w-[200px] flex-1" value={q} onChange={setQ} placeholder="아이디로 찾기" label="아이디 검색" />
+        </div>
+        <Chips options={["전체", ...CHARS]} value={ch} onChange={setCh} label="캐릭터" />
       </div>
-      <div className="mt-[18px] grid grid-cols-[repeat(auto-fill,minmax(270px,1fr))] gap-[18px]">
+      <div className="mt-2.5 flex flex-wrap items-center gap-2 px-1 text-[13px] text-sub">
+        {res?.from && <span>{res.from} ~ {res.to} 동안 Lv.{band}을 넘은 모험가</span>}
+        <span className="pill t-vio">{rows.length}명</span>
+      </div>
+      {api.nodb && <Note className="mt-3">DB가 연결되지 않아 시안용 예시 데이터를 보여주고 있어요.</Note>}
+      {api.error && <Note tone="t-pink" className="mt-3">{api.error}</Note>}
+      <div className={cx("mt-[18px] grid grid-cols-[repeat(auto-fill,minmax(270px,1fr))] gap-[18px] transition-opacity", api.loading && "opacity-60")}>
         {groups.map((g) => (
           <section key={g.c} className="card px-5 py-[18px]">
             <div className="flex items-center gap-2"><b className="font-jua text-[19px] font-normal">{g.c}</b><span className="pill t-vio">{g.rows.length}명</span></div>
-            {g.rows.map((x, i) => (
-              <div key={i} className="mt-1.5 flex gap-2.5 border-t border-line py-2 text-[13px]">
-                <b className="flex-1">{x.id}</b><span className="num text-sub">{x.d} 돌파</span><span className="num text-faint">라피스 {x.lap}</span>
+            {g.rows.map((x) => (
+              <div key={x.ref + x.d} className="mt-1.5 flex gap-2.5 border-t border-line py-2 text-[13px]">
+                <b className="flex-1 truncate">{x.id}</b><span className="num text-sub">{md(x.d)} 돌파</span><span className="num text-faint">정수 {fmt(x.ess)}</span>
               </div>
             ))}
           </section>
         ))}
       </div>
+      {res && !groups.length && <p className="card mt-[18px] p-10 text-center text-sub">이 기간에 Lv.{band}을 넘은 모험가가 없어요.</p>}
+      {!res && <p className="mt-[18px] text-center text-sub">불러오는 중이에요…</p>}
     </>
   );
 }

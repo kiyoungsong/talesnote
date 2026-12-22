@@ -1,3 +1,8 @@
+# Supabase 설정
+
+## 화면용 조회 함수
+`sql/eta_functions.sql`을 SQL Editor에서 한 번 실행하세요. 진입·이탈(`eta_moves`), 에타 돌파(`eta_breakthrough`) 화면이 이 함수를 써요. `collectors.sql`의 ⓪ 순위 뷰가 먼저 있어야 해요.
+
 # 수집기 (Supabase Edge Function + Cron)
 
 | 함수 | 하는 일 | 자동 실행 (한국 시간) |
