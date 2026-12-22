@@ -39,12 +39,12 @@ const ALL_MENU: Menu[] = [
     name: "DB",
     items: [
       { slug: "equipment", name: "장비", tpl: "equipment", desc: "장비의 착용 조건과 능력치를 찾아봐요." },
-      { slug: "ability", name: "어빌리티", tpl: "~equipment", desc: "어빌리티 옵션과 확률을 찾아봐요." },
+      { slug: "ability", name: "어빌리티", tpl: "ability", desc: "어빌리티 옵션과 확률을 찾아봐요." },
       { slug: "avatar", name: "아바타", tpl: "avatar", desc: "아바타를 부위와 얻는 곳으로 찾아봐요." },
-      { slug: "weapon", name: "확장 무기", tpl: "~avatar", desc: "확장 무기를 캐릭터와 얻는 곳으로 찾아봐요." },
-      { slug: "costume", name: "확장 의상", tpl: "~avatar", desc: "확장 의상을 캐릭터와 얻는 곳으로 찾아봐요." },
-      { slug: "hair", name: "헤어", tpl: "~avatar", desc: "헤어를 얻는 곳으로 찾아봐요." },
-      { slug: "option", name: "부가옵션", tpl: "~equipment", desc: "부위·등급별 부가옵션을 찾아봐요." },
+      { slug: "weapon", name: "확장 무기", tpl: "weapon", desc: "확장 무기를 캐릭터와 얻는 곳으로 찾아봐요." },
+      { slug: "costume", name: "확장 의상", tpl: "costume", desc: "확장 의상을 캐릭터와 얻는 곳으로 찾아봐요." },
+      { slug: "hair", name: "헤어", tpl: "hair", desc: "헤어를 얻는 곳으로 찾아봐요." },
+      { slug: "option", name: "부가옵션", tpl: "option", desc: "부위·등급별 부가옵션을 찾아봐요." },
     ],
   },
   {
