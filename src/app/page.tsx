@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CalendarDots, CaretUp, ChartLineUp, Clock, Gift, GlobeHemisphereEast, GlobeHemisphereWest, LockKey, MagicWand, Shield, Sparkle, Sword, TrendUp, UsersThree } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, CaretUp, ChartLineUp, Clock, Gift, GlobeHemisphereEast, GlobeHemisphereWest, LockKey, MagicWand, Shield, Sparkle, Sword, TrendUp, UsersThree } from "@phosphor-icons/react/dist/ssr";
 import type { Icon } from "@phosphor-icons/react";
+import { ArrowsLeftRight, ChartBar, Trophy } from "@phosphor-icons/react/dist/ssr";
+import { FEATURES } from "@/lib/features";
 import { HomeRank, HomeSearch } from "@/components/screens/home";
 import { AvaArt } from "@/components/ui";
 import { coordiItems, fmt } from "@/lib/mock";
@@ -26,8 +28,8 @@ async function loadHome() {
       getPopulationSummary(),
       getRankPage({ server: "하이아칸", cmp: "어제", ch: "전체", q: "", page: 1, per: 5 }),
       getRankPage({ server: "네냐플", cmp: "어제", ch: "전체", q: "", page: 1, per: 5 }),
-      getPatches().catch(() => []),
-      getEvents().catch(() => []),
+      FEATURES.nexonNews ? getPatches().catch(() => []) : Promise.resolve([]),
+      FEATURES.nexonNews ? getEvents().catch(() => []) : Promise.resolve([]),
     ]);
     if (!sum) return null;
     const line = (k: { now: number; day: number; week: number }) => `어제보다 ${signed(k.day)}명 · 1주 ${signed(k.week)}`;
@@ -56,11 +58,17 @@ async function loadHome() {
     return null;
   }
 }
+const ETA_LINKS: [string, string, string, string, Icon][] = [
+  ["성장 추적", "/eta/watch", "아이디를 넣고 기간별 성장을 비교해요", "t-vio", ChartLineUp],
+  ["진입·이탈", "/eta/moves", "순위에 새로 들어오고 나간 모험가", "t-green", ArrowsLeftRight],
+  ["인구 통계", "/eta/population", "캐릭터별 에타 인원 추이", "t-blue", ChartBar],
+  ["에타 돌파", "/eta/breakthrough", "레벨 구간을 넘은 모험가", "t-yel", Trophy],
+];
 const MOCK_EVENTS = [["트윈문 축제", "1월 21일까지", "D-31", "t-pink"], ["스페셜 출석체크", "12월 23일까지", "D-2", "t-yel"], ["겨울 사냥 보너스", "상시", "상시", "t-blue"]];
 const MOCK_NEWS = [["패치", "12/17 정기 서버 패치 안내", "12.17", "t-blue"], ["패치", "12/10 정기 서버 패치 안내", "12.10", "t-blue"], ["공지", "테일즈노트 시안 공개", "12.21", "t-green"], ["공지", "데이터 이전 안내", "12.20", "t-green"]];
 const TOOLS: [string, string, string, Icon][] = [
   ["사냥터 1킬", "/calc/onekill", "t-blue", Sword], ["경험치 버프", "/calc/exp", "t-pink", TrendUp], ["인크립트 시뮬", "/sim/encrypt", "t-vio", MagicWand], ["뚜뚜 상자", "/sim/tutu", "t-yel", Gift],
-  ["장비 DB", "/db/equipment", "t-green", Shield], ["성장 추적", "/eta/watch", "t-vio", ChartLineUp], ["이벤트 달력", "/info/event", "t-pink", CalendarDots], ["금고 숫자야구", "/addon/baseball", "t-blue", LockKey],
+  ["장비 DB", "/db/equipment", "t-green", Shield], ["성장 추적", "/eta/watch", "t-vio", ChartLineUp], ["인구 통계", "/eta/population", "t-pink", ChartBar], ["금고 숫자야구", "/addon/baseball", "t-blue", LockKey],
 ];
 
 function H2({ children }: { children: React.ReactNode }) {
@@ -107,6 +115,7 @@ export default async function Home() {
 
         <div className="mt-[22px] flex flex-wrap items-start gap-5">
           <section className="card flex-[999_1_560px] px-[22px] pt-[22px] pb-2"><HomeRank data={live?.top ?? null} /></section>
+          {FEATURES.nexonNews ? (
           <section className="card flex-[1_1_340px] p-[22px]">
             <H2>진행 중 이벤트</H2>
             {!EVENTS.length && <p className="border-t border-line py-3 text-sub">진행 중인 이벤트가 없어요.</p>}
@@ -118,6 +127,17 @@ export default async function Home() {
               <Link key={t} href="/info/patch" className="flex items-center gap-2.5 border-t border-line py-[11px]"><span className={`pill ${tone}`}>{k}</span><span className="flex-1">{t}</span><span className="num text-xs text-sub">{d}</span></Link>
             ))}
           </section>
+          ) : (
+          <section className="card flex-[1_1_340px] p-[22px]">
+            <H2>에타 더 보기</H2>
+            {ETA_LINKS.map(([n, href, desc, tone, I]) => (
+              <Link key={n} href={href} className="flex items-center gap-3 border-t border-line py-3">
+                <span className={`ico-badge size-9 rounded-xl ${tone}`}><I size={18} weight="bold" aria-hidden /></span>
+                <span className="flex-1"><b className="block">{n}</b><span className="text-xs text-sub">{desc}</span></span>
+              </Link>
+            ))}
+          </section>
+          )}
         </div>
 
         <div className="mt-[22px] flex flex-wrap items-start gap-5">

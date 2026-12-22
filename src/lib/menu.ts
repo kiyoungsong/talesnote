@@ -1,17 +1,19 @@
 // 사이트 전체 메뉴 (테일즈DB 기능 분석 기준 8개 메뉴)
 // tpl: 이 화면이 쓰는 화면 틀. 앞에 "~"가 붙으면 아직 따로 만들지 않고 대표 화면의 틀을 같이 쓴다는 뜻.
 
-export type MenuItem = { slug: string; name: string; tpl: string; desc: string };
+import { FEATURES, type Feature } from "./features";
+
+export type MenuItem = { slug: string; name: string; tpl: string; desc: string; feature?: Feature };
 export type Menu = { key: string; name: string; items: MenuItem[] };
 
-export const MENU: Menu[] = [
+const ALL_MENU: Menu[] = [
   {
     key: "eta",
     name: "에타",
     items: [
       { slug: "rank", name: "에타 순위", tpl: "rank", desc: "넥슨 공식 랭킹을 매일 아침 모아서 변동까지 보여줘요." },
       { slug: "watch", name: "성장 추적", tpl: "watch", desc: "지켜볼 아이디를 넣으면 두 날짜 사이에 얼마나 자랐는지 비교해 줘요." },
-      { slug: "moves", name: "진입·이탈", tpl: "moves", desc: "하루 동안 아이디가 바뀌거나 순위에 새로 들어오고 나간 모험가를 모아 봐요." },
+      { slug: "moves", name: "진입·이탈", tpl: "moves", desc: "하루 동안 순위에 새로 들어오고 나간 모험가를 모아 봐요." },
       { slug: "population", name: "인구 통계", tpl: "population", desc: "캐릭터별로 에타 인원이 어떻게 바뀌는지 보여줘요." },
       { slug: "breakthrough", name: "에타 돌파", tpl: "breakthrough", desc: "레벨 구간을 넘은 모험가를 캐릭터별로 모아 봐요." },
     ],
@@ -20,8 +22,8 @@ export const MENU: Menu[] = [
     key: "info",
     name: "정보",
     items: [
-      { slug: "patch", name: "테일즈 업데이트", tpl: "patch", desc: "넥슨 패치 안내를 한곳에 모아 검색할 수 있어요." },
-      { slug: "event", name: "이벤트", tpl: "event", desc: "진행 중인 이벤트와 남은 날짜를 달력으로 확인해요." },
+      { slug: "patch", name: "테일즈 업데이트", tpl: "patch", desc: "넥슨 패치 안내를 한곳에 모아 검색할 수 있어요.", feature: "nexonNews" },
+      { slug: "event", name: "이벤트", tpl: "event", desc: "진행 중인 이벤트와 남은 날짜를 달력으로 확인해요.", feature: "nexonNews" },
       { slug: "skill", name: "스킬 정보", tpl: "~soullink", desc: "캐릭터별 스킬 위력과 계수를 정리했어요." },
       { slug: "seed", name: "주간 시드 한도", tpl: "~expbuff", desc: "사냥터별 주간 시드 한도를 합산해요." },
       { slug: "battle", name: "전투 버프", tpl: "~soullink", desc: "공격·피격 피해량 그룹별 한도를 정리했어요." },
@@ -97,8 +99,13 @@ export const MENU: Menu[] = [
   },
 ];
 
+/** 꺼진 기능(features.ts)의 화면은 빼고 보여줘요 */
+export const MENU: Menu[] = ALL_MENU
+  .map((m) => ({ ...m, items: m.items.filter((i) => !i.feature || FEATURES[i.feature]) }))
+  .filter((m) => m.items.length > 0);
+
 export const TPL_NAME: Record<string, string> = {
-  rank: "순위 표", watch: "성장 추적", moves: "변동 3표", population: "추이 차트", breakthrough: "구간 돌파 표",
+  rank: "순위 표", watch: "성장 추적", moves: "변동 표", population: "추이 차트", breakthrough: "구간 돌파 표",
   patch: "아카이브 목록+본문", event: "달력", soullink: "탭형 정보 표", equipment: "DB 표", avatar: "DB 갤러리",
   onekill: "계산기 폼", expbuff: "체크 계산기", encrypt: "강화 시뮬레이터", tutu: "상자 시뮬레이터",
   qna: "게시판 목록", coordi: "갤러리 게시판", addon: "프로그램 소개", baseball: "풀이 도구",

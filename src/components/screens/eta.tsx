@@ -6,6 +6,7 @@ import { A1, A2, CHARS, RANK, fmt, rng, type Server } from "@/lib/mock";
 import { useToast } from "@/components/toast";
 import { Chips, H2, Medal, Move, Note, Pager, SearchBox, Seg, cx } from "@/components/ui";
 import { useApi } from "@/lib/use-api";
+import { FEATURES } from "@/lib/features";
 import Link from "next/link";
 
 const SERVERS = ["하이아칸", "네냐플", "통합"] as const;
@@ -141,7 +142,7 @@ export function RankScreen() {
                 <div className="stat"><div className="text-xs text-sub">순위 변동</div><b className="num text-lg">{s.move == null ? "–" : <Move m={s.move} />}</b></div>
               </div>
               <button type="button" className="btn mt-3.5 w-full" onClick={() => toast(`'${s.id}'을(를) 성장 추적에 넣었어요`)}><Plus size={16} weight="bold" aria-hidden /> 성장 추적에 추가</button>
-              <Link href="/eta/moves" className="mt-2.5 block text-center text-[13px] text-sub">아이디 변경 기록 보기</Link>
+              <Link href="/eta/moves" className="mt-2.5 block text-center text-[13px] text-sub">진입·이탈 보기</Link>
             </>
           ) : <p className="text-sub">표에서 모험가를 골라 주세요.</p>}
         </aside>
@@ -248,7 +249,7 @@ export function MovesScreen() {
   const r = rng(sv.length * 5);
   const nm = () => A1[Math.floor(r() * 20)] + A2[Math.floor(r() * 20)];
   const tables: { title: string; tone: string; head: string[]; rows: React.ReactNode[][] }[] = [
-    { title: "아이디 변경", tone: "t-vio", head: ["예전 아이디", "새 아이디", "캐릭터"], rows: Array.from({ length: 4 }, () => [nm(), <b key="b">{nm()}</b>, CHARS[Math.floor(r() * 19)]]) },
+    ...(FEATURES.nameChange ? [{ title: "아이디 변경", tone: "t-vio", head: ["예전 아이디", "새 아이디", "캐릭터"], rows: Array.from({ length: 4 }, () => [nm(), <b key="b">{nm()}</b>, CHARS[Math.floor(r() * 19)]]) }] : []),
     { title: "순위 진입", tone: "t-green", head: ["아이디", "캐릭터", "진입 순위"], rows: Array.from({ length: 5 }, () => [<b key="b">{nm()}</b>, CHARS[Math.floor(r() * 19)], <span key="s" className="num up">{Math.floor(6000 + r() * 900)}위</span>]) },
     { title: "순위 이탈", tone: "t-pink", head: ["아이디", "캐릭터", "마지막 순위"], rows: Array.from({ length: 3 }, () => [<b key="b">{nm()}</b>, CHARS[Math.floor(r() * 19)], <span key="s" className="num down">{Math.floor(6800 + r() * 150)}위</span>]) },
   ];
@@ -257,7 +258,7 @@ export function MovesScreen() {
       <div className="card flex flex-wrap items-center gap-3 px-5 py-4">
         <Seg options={["하이아칸", "네냐플"] as const} value={sv} onChange={setSv} label="서버" />
         <label className="fld flex-row items-center gap-2">기준 날짜<input type="date" defaultValue="2026-12-21" className="w-auto px-3 py-2" /></label>
-        <SearchBox className="min-w-[220px] flex-1" placeholder="예전 아이디나 지금 아이디로 기록 찾기" label="아이디 기록 검색" />
+        <SearchBox className="min-w-[220px] flex-1" placeholder="아이디로 기록 찾기" label="아이디 기록 검색" />
       </div>
       <div className="mt-[18px] flex flex-wrap items-start gap-5">
         {tables.map((t) => (
